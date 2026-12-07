@@ -168,7 +168,8 @@ pub fn start() {
             Err(e) => {
                 log::error!("wordcraft-web: {e:?}");
                 if let Some(message) = document.get_element_by_id("wordcraft_startup_message").or_else(|| document.get_element_by_id(LOADING_ID)) {
-                    let text = wordcraft_ui_egui::i18n::t("WordCraft could not start. Reload the page or try a browser with WebGPU or WebGL2 enabled.");
+                    let text =
+                        wordcraft_ui_egui::i18n::t("WordCraft could not start. Reload the page or try a browser with WebGPU or WebGL2 enabled.");
                     message.set_text_content(Some(text));
                 }
             }
