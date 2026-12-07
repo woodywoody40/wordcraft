@@ -1,0 +1,62 @@
+name: WordCraft Web
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wordcraft-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - uses: storytold/craft-common-actions/actions/gate-setup@c1c5cc79f9b9f2fd181758f97281eeb551c8ba23
+        with:
+          targets: wasm32-unknown-unknown
+          craft-fonts-ref: b076417b5880bd4154bd22f00695b1d28c6bea83
+          free-disk-space: false
+          cache-job: wordcraft-web
+          cache-save: true
+
+      - uses: storytold/craft-common-actions/actions/install-trunk@c1c5cc79f9b9f2fd181758f97281eeb551c8ba23
+        with:
+          trunk-version: 0.22.2
+
+      - name: Build WebAssembly and package the static site
+        working-directory: apps/wordcraft-web
+        run: trunk build --release --locked
+
+      - name: Include distribution notices
+        run: |
+          mkdir -p dist/web/licenses
+          cp LICENSE-MIT LICENSE-APACHE NOTICE ATTRIBUTION.md assets/fonts/OFL-*.txt dist/web/licenses/
+          (cd craft-fonts && find fonts -name OFL.txt -exec cp --parents -t ../dist/web/licenses {} +)
+
+      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
+        with:
+          path: dist/web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
