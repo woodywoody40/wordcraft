@@ -12,6 +12,17 @@ static site in `wordcraft-web-<version>/`:
 
 There is no server-side code. Upload the folder's contents anywhere that serves static files.
 
+## GitHub Pages
+
+[Open the hosted editor](https://woodywoody40.github.io/wordcraft/) or
+[try the sample document](https://woodywoody40.github.io/wordcraft/?sample).
+Use File › Open to edit a local document and File › Save to download the edited file.
+
+In this fork, pushing to `main` builds and publishes the site through the
+[WordCraft Web workflow](../../.github/workflows/web-pages.yml). The workflow can also be run
+manually from the Actions tab. For another fork, select **GitHub Actions** as the publishing source
+under **Settings › Pages**, then run the workflow on `main`.
+
 ## Any path works
 
 All URLs in `index.html` are relative (`public_url = "./"` in `apps/wordcraft-web/Trunk.toml`),
