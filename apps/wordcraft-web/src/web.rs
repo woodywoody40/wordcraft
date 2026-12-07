@@ -159,10 +159,18 @@ pub fn start() {
                 Err(e) => bridge.post_failed(&format!("{e:?}")),
             }
         }
-        if let Some(el) = document.get_element_by_id(LOADING_ID) {
-            match result {
-                Ok(()) => el.remove(),
-                Err(e) => el.set_inner_html(&format!("<p>WordCraft failed to start: {e:?}</p><p>A browser with WebGPU or WebGL2 is required.</p>")),
+        match result {
+            Ok(()) => {
+                if let Some(loading) = document.get_element_by_id(LOADING_ID) {
+                    loading.remove();
+                }
+            }
+            Err(e) => {
+                log::error!("wordcraft-web: {e:?}");
+                if let Some(message) = document.get_element_by_id("wordcraft_startup_message").or_else(|| document.get_element_by_id(LOADING_ID)) {
+                    let text = wordcraft_ui_egui::i18n::t("WordCraft could not start. Reload the page or try a browser with WebGPU or WebGL2 enabled.");
+                    message.set_text_content(Some(text));
+                }
             }
         }
     });
